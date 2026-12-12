@@ -1,0 +1,29 @@
+name: Keep Render Alive
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-keepalive
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Probe Render /health
+        run: |
+          curl -fsSL \
+            --max-time 25 \
+            --retry 2 \
+            --retry-delay 3 \
+            --retry-all-errors \
+            -A "ClawBot-GH-KeepAlive/1.0" \
+            "https://weixin-clawbot-us.onrender.com/health?src=gh_actions"
+          echo ""
